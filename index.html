@@ -82,12 +82,12 @@ const minZ=()=>{const r=gnd()?[150,170,750,1070]:[-44,-50,44,62];return Math.min
 function passa(){hel=true;if(!W)return;vy=gnd()?{x:450,y:620,z:minZ()}:{x:0,y:6,z:minZ()};rita()}
 new ResizeObserver(()=>{const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;if(!r.width)return;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;hel?passa():rita()}).observe(cv);
 const linje=(q,c,w)=>{x.beginPath();q.forEach((p,i)=>i?x.lineTo(X(p),Y(p)):x.moveTo(X(p),Y(p)));x.strokeStyle=c;x.lineWidth=w;x.stroke()};
-const punkter=()=>KA[V.typ==='swe'?V.gg?'sweg':'swe':'fix'];
+const punkter=()=>KA[V.typ==='swe'?V.gg?'sweg':'swe':V.typ];
 function skylt(t,p,dy,bg){x.font='700 18px B612,sans-serif';const w=x.measureText(t).width+16,a=Math.max(w/2+4,Math.min(W-w/2-4,X(p))),b=Math.max(18,Math.min(H-18,Y(p)+dy));x.fillStyle=bg;x.beginPath();x.rect(a-w/2,b-14,w,28);x.fill();x.fillStyle='#0a1826';x.textAlign='center';x.textBaseline='middle';x.fillText(t,a,b+1)}
 function rita(){if(!W||!KA||V.typ==='frq'||!V.typ)return;const d=devicePixelRatio||1;x.setTransform(d,0,0,d,0,0);x.fillStyle=V.typ==='swe'?'#113338':'#122b43';x.fillRect(0,0,W,H);gnd()?ritaGnd(d):ritaTma()}
 function ritaTma(){const T=KA.tma,sw=V.typ==='swe';T.yta.forEach(q=>{x.beginPath();q.forEach((p,i)=>i?x.lineTo(X(p),Y(p)):x.moveTo(X(p),Y(p)));x.fillStyle=sw?'#1a4d50':'#1e4567';x.fill()});
  T.linje.forEach(q=>linje(q,'#c3d8ea',1.2));T.ctr.forEach(q=>linje(q,'#b3a6ff',1.2));T.bana.forEach(q=>linje(q,'#fff',3));
- const P=punkter(),s=Math.max(5.5,Math.min(11,4+vy.z*.7));P.forEach(p=>{const a=X(p),b=Y(p),k=p[2]===2?s*.65:s;if(p[2]===1){x.beginPath();x.arc(a,b,k*.65,0,7);x.fillStyle='#b3a6ff';x.fill();return}x.beginPath();x.moveTo(a-k,b+k*.75);x.lineTo(a,b-k);x.lineTo(a+k,b+k*.75);x.closePath();x.fillStyle='#0a1826';x.fill();x.strokeStyle='#fff';x.lineWidth=1.8;x.stroke()});
+ const P=punkter(),s=Math.max(5.5,Math.min(11,4+vy.z*.7));P.forEach(p=>{const a=X(p),b=Y(p),k=p[2]===2?s*.65:s;if(p[2]>2){x.beginPath();x.moveTo(a-k,b);x.lineTo(a+k,b);x.moveTo(a,b-k);x.lineTo(a,b+k);x.lineCap='round';x.strokeStyle='#0a1826';x.lineWidth=6;x.stroke();x.strokeStyle=p[2]===4?'#7db4f0':'#fff';x.lineWidth=2.8;x.stroke();x.lineCap='butt';return}if(p[2]===1){x.beginPath();x.arc(a,b,k*.65,0,7);x.fillStyle='#b3a6ff';x.fill();return}x.beginPath();x.moveTo(a-k,b+k*.75);x.lineTo(a,b-k);x.lineTo(a+k,b+k*.75);x.closePath();x.fillStyle='#0a1826';x.fill();x.strokeStyle='#fff';x.lineWidth=1.8;x.stroke()});
  const ring=(i,c)=>{x.beginPath();x.arc(X(P[i]),Y(P[i]),s+8,0,7);x.strokeStyle=c;x.lineWidth=4;x.stroke()};
  if(V.scr==='svar'){if(V.fi!=null&&P[V.fi]){ring(V.fi,'#ff6b60');skylt('✗ '+V.fn,P[V.fi],34,'#ff6b60')}ring(V.ri,'#4be391');skylt('✓ '+V.rn,P[V.ri],-34,'#4be391')}else if(val)ring(val.i,'#ffc917')}
 function ritaGnd(d){const G=KA.gnd,z=vy.z,sida=()=>x.setTransform(d*z,0,0,d*z,d*(W/2-vy.x*z),d*(H/2-vy.y*z)),bas=()=>x.setTransform(d,0,0,d,0,0),fyll=(k,c)=>{x.fillStyle=c;PA[k].forEach(p=>x.fill(p))},band=(i,c)=>{x.lineCap=x.lineJoin='round';G.t[i].forEach(q=>linje(q,c,Math.max(8,6.5*z)));x.lineCap='butt'};
@@ -105,7 +105,7 @@ function tryck(a,b){if(V.scr!=='fraga'||V.klar||skickat===V.q||V.typ==='frq')ret
  if(gnd()){l=KA.gnd.t.map((t,i)=>[i,Math.min(...t.map(q=>avst(p,q)))*vy.z]).concat([[-1,Math.min(...KA.gnd.x.map(q=>avst(p,q)))*vy.z]]).sort((u,v)=>u[1]-v[1]);
   if(l[0][1]>30)return saga('Tryck på en taxibana.');if(!nara&&l[1][1]<22&&l[1][1]-l[0][1]<13){dit(p,Math.min(minZ()*5,vy.z*2.6));return saga('Tryck en gång till, på rätt taxibana.')}
   if(l[0][0]<0)return saga('Den biten räknas inte. Tryck på en annan del.');val={i:l[0][0],nara:l.filter((o,i)=>o[0]>=0&&(!i||o[1]/vy.z<3.3)).map(o=>o[0]).slice(0,4)}}
- else{l=punkter().map((q,i)=>[i,Math.hypot(X(q)-a,Y(q)-b)]).sort((u,v)=>u[1]-v[1]);if(l[0][1]>38)return saga('Tryck på ett fix eller en punkt.');
+ else{l=punkter().map((q,i)=>[i,Math.hypot(X(q)-a,Y(q)-b)]).sort((u,v)=>u[1]-v[1]);if(l[0][1]>38)return saga(V.typ==='fpl'?'Tryck på en flygplats.':'Tryck på ett fix eller en punkt.');
   if(!nara&&l[1][1]<34&&l[1][1]-l[0][1]<16){dit(p,Math.min(minZ()*5,vy.z*2.6));return saga('Tryck en gång till, på rätt punkt.')}val={i:l[0][0]}}
  saga('Tryck på Svara när du är säker.');$('sva').disabled=false;rita()}
 const ptr=new Map();let flytt=0;
